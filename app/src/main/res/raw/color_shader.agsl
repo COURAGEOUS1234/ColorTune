@@ -1,0 +1,19 @@
+uniform shader content;
+uniform float4 row0;
+uniform float4 row1;
+uniform float4 row2;
+uniform float vibrance;
+uniform float invGamma;
+
+half4 main(float2 p) {
+    half4 s = content.eval(p);
+    float a = float(s.a);
+    float3 c = a > 0.0 ? float3(s.rgb) / a : float3(0.0);
+    float3 o = float3(dot(row0.xyz, c) + row0.w, dot(row1.xyz, c) + row1.w, dot(row2.xyz, c) + row2.w);
+    o = clamp(o, 0.0, 1.0);
+    float l = dot(o, float3(0.2126, 0.7152, 0.0722));
+    float sat = max(o.r, max(o.g, o.b)) - min(o.r, min(o.g, o.b));
+    o = clamp(l + (o - l) * (1.0 + vibrance * (1.0 - sat)), 0.0, 1.0);
+    o = pow(o, float3(invGamma));
+    return half4(half3(o * a), half(a));
+}
